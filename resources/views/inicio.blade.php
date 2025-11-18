@@ -5,8 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agendar Cita - Clínica Valle Salud</title>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <style>
         body { font-family: 'Roboto', sans-serif; margin:0; padding:0; background:#f2f3f4; }
+
+        /* BARRA DE USUARIO */
+        .user-bar {
+            background: #e3f2fd;
+            padding: 10px 20px;
+            text-align: right;
+            border-bottom: 2px solid #bbdefb;
+            font-size: 14px;
+        }
+        .user-bar form {
+            display: inline;
+            margin-left: 10px;
+        }
+        .user-bar button {
+            background: none;
+            border: none;
+            color: #1976d2;
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 14px;
+        }
+        .user-bar button:hover {
+            color: #0d47a1;
+        }
 
         /* HEADER */
         .header {
@@ -103,9 +128,47 @@
             width:100%;
             transition:0.3s;
             font-weight:500;
+            margin-bottom: 15px;
         }
         .btn-submit:hover {
             background:#1B4F72;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow:0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-mis-citas {
+            background:#9B59B6;
+            color:white;
+            padding:15px 20px;
+            border:none;
+            border-radius:10px;
+            font-size:18px;
+            cursor:pointer;
+            width:100%;
+            transition:0.3s;
+            font-weight:500;
+            margin-bottom: 15px;
+        }
+        .btn-mis-citas:hover {
+            background:#8E44AD;
+            transform: translateY(-3px) scale(1.02);
+            box-shadow:0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn-pagar {
+            background:#27AE60;
+            color:white;
+            padding:15px 20px;
+            border:none;
+            border-radius:10px;
+            font-size:18px;
+            cursor:pointer;
+            width:100%;
+            transition:0.3s;
+            font-weight:500;
+        }
+        .btn-pagar:hover {
+            background:#219653;
             transform: translateY(-3px) scale(1.02);
             box-shadow:0 8px 20px rgba(0,0,0,0.2);
         }
@@ -158,10 +221,10 @@
         }
 
         .logo-circle {
-            width:80px;          /* Tamaño del círculo */
+            width:80px;
             height:80px;
-            border-radius:50%;   /* Esto hace que sea un círculo */
-            object-fit:cover;    /* Mantiene la proporción de la imagen */
+            border-radius:50%;
+            object-fit:cover;
             border:3px solid #fff;
             box-shadow:0 4px 15px rgba(0,0,0,0.2);
         }
@@ -169,13 +232,23 @@
         .footer-section h3, .footer-section h4 { margin-bottom:10px; }
         .footer-bottom { text-align:center; margin-top:20px; font-size:14px; }
 
-        /* RESPONSIVE */
         @media(max-width:768px){
             .info-section { flex-direction:column; }
         }
     </style>
 </head>
 <body>
+
+<!-- BARRA DE USUARIO -->
+@if(session('user_id'))
+    <div class="user-bar">
+        Bienvenido, <strong>{{ session('user_name') }}</strong> |
+        <form action="{{ route('logout') }}" method="POST">
+            @csrf
+            <button type="submit">Cerrar Sesión</button>
+        </form>
+    </div>
+@endif
 
 <!-- HEADER -->
 <header class="header">
@@ -194,26 +267,16 @@
 
 <!-- MAIN -->
 <main class="main">
-    <!-- SECCION EXTRA: INFO RÁPIDA -->
     <div class="info-section">
-        <div class="info-card">
-            <h4>✅ Fácil y rápido</h4>
-            <p>Agenda tu cita en menos de 2 minutos.</p>
-        </div>
-        <div class="info-card">
-            <h4>🩺 Médicos expertos</h4>
-            <p>Selecciona especialistas altamente calificados.</p>
-        </div>
-        <div class="info-card">
-            <h4>📅 Control total</h4>
-            <p>Elige fecha y horario que más te convenga.</p>
-        </div>
+        <div class="info-card"><h4>✅ Fácil y rápido</h4><p>Agenda tu cita en menos de 2 minutos.</p></div>
+        <div class="info-card"><h4>🩺 Médicos expertos</h4><p>Selecciona especialistas altamente calificados.</p></div>
+        <div class="info-card"><h4>📅 Control total</h4><p>Elige fecha y horario que más te convenga.</p></div>
     </div>
 
-    <!-- FORMULARIO -->
     <div class="form-container">
         <h2>Formulario de Cita</h2>
-        <form id="citaForm">
+        <form id="citaForm" action="{{ route('guardar-cita') }}" method="POST">
+            @csrf
             <div class="form-group">
                 <label for="nombre">Nombre Completo del Paciente:</label>
                 <input type="text" id="nombre" name="nombre" placeholder="Ingresa tu nombre completo" required>
@@ -228,10 +291,7 @@
                 <label for="especialidad">Especialidad:</label>
                 <select id="especialidad" name="especialidad" required>
                     <option value="" disabled selected>Selecciona una especialidad</option>
-                    <option value="cardiologia">Cardiología</option>
-                    <option value="pediatria">Pediatría</option>
-                    <option value="dermatologia">Dermatología</option>
-                    <option value="odontologia">Odontología</option>
+                    <!-- Las especialidades se cargarán dinámicamente -->
                 </select>
             </div>
 
@@ -239,28 +299,31 @@
                 <label for="medico">Médico:</label>
                 <select id="medico" name="medico" required>
                     <option value="" disabled selected>Selecciona un médico</option>
+                    <!-- Los médicos se cargarán dinámicamente -->
                 </select>
+            </div>
+
+            <!-- NUEVO CAMPO CONSULTORIO -->
+            <div class="form-group">
+                <label for="consultorio">Consultorio asignado:</label>
+                <input type="text" id="consultorio" name="consultorio" readonly placeholder="Se asignará automáticamente">
             </div>
 
             <div class="form-group">
                 <label for="horario">Horario:</label>
                 <select id="horario" name="horario" required>
                     <option value="" disabled selected>Selecciona un horario</option>
-                    <option value="09:00">09:00 AM</option>
-                    <option value="10:00">10:00 AM</option>
-                    <option value="11:00">11:00 AM</option>
-                    <option value="13:00">01:00 PM</option>
-                    <option value="14:00">02:00 PM</option>
-                    <option value="15:00">03:00 PM</option>
+                    <!-- Los horarios se cargarán dinámicamente -->
                 </select>
             </div>
 
             <button type="submit" class="btn-submit">Agendar Cita</button>
+            <button type="button" class="btn-mis-citas" id="btnMisCitas">Mis Citas</button>
+            <button type="button" class="btn-pagar" id="btnPagar">Pagar</button>
         </form>
     </div>
 </main>
 
-<!-- FOOTER -->
 <footer class="footer">
     <div class="footer-content">
         <div class="footer-section">
@@ -286,28 +349,209 @@
 </footer>
 
 <script>
-    // Mapeo de especialidades a médicos
-    const medicosPorEspecialidad = {
-        cardiologia: ["Dr. Juan Pérez", "Dra. Ana Gómez"],
-        pediatria: ["Dra. Carla Ruiz", "Dr. Miguel Torres"],
-        dermatologia: ["Dr. Luis Fernández", "Dra. María López"],
-        odontologia: ["Dra. Paula Sánchez", "Dr. Alberto Díaz"]
-    };
-
+    // Elementos del DOM
     const especialidadSelect = document.getElementById('especialidad');
     const medicoSelect = document.getElementById('medico');
+    const consultorioInput = document.getElementById('consultorio');
+    const horarioSelect = document.getElementById('horario');
+    const fechaInput = document.getElementById('fecha');
 
-    especialidadSelect.addEventListener('change', function() {
-        const seleccion = this.value;
-        medicoSelect.innerHTML = '<option value="" disabled selected>Selecciona un médico</option>';
-        if (medicosPorEspecialidad[seleccion]) {
-            medicosPorEspecialidad[seleccion].forEach(medico => {
+    // Cargar especialidades al cargar la página
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarEspecialidades();
+
+        // Establecer fecha mínima como hoy
+        const today = new Date().toISOString().split('T')[0];
+        fechaInput.min = today;
+    });
+
+    // Cargar especialidades desde la base de datos
+    async function cargarEspecialidades() {
+        try {
+            const response = await fetch('/api/especialidades');
+            const especialidades = await response.json();
+
+            especialidadSelect.innerHTML = '<option value="" disabled selected>Selecciona una especialidad</option>';
+
+            especialidades.forEach(especialidad => {
                 const option = document.createElement('option');
-                option.value = medico;
-                option.textContent = medico;
+                option.value = especialidad.id_especialidad;
+                option.textContent = especialidad.descripcion;
+                especialidadSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error al cargar especialidades:', error);
+            // Fallback en caso de error
+            especialidadSelect.innerHTML = `
+            <option value="" disabled selected>Selecciona una especialidad</option>
+            <option value="1">Cardiología</option>
+            <option value="2">Pediatría</option>
+            <option value="3">Dermatología</option>
+            <option value="4">Odontología</option>
+        `;
+        }
+    }
+
+    // Cargar médicos según especialidad seleccionada
+    especialidadSelect.addEventListener('change', async function() {
+        const especialidadId = this.value;
+
+        if (!especialidadId) return;
+
+        try {
+            const response = await fetch(`/api/medicos/${especialidadId}`);
+            const medicos = await response.json();
+
+            medicoSelect.innerHTML = '<option value="" disabled selected>Selecciona un médico</option>';
+            consultorioInput.value = "";
+            horarioSelect.innerHTML = '<option value="" disabled selected>Selecciona un horario</option>';
+
+            if (medicos.length === 0) {
+                const option = document.createElement('option');
+                option.value = "";
+                option.textContent = "No hay médicos disponibles para esta especialidad";
+                option.disabled = true;
+                medicoSelect.appendChild(option);
+                return;
+            }
+
+            medicos.forEach(medico => {
+                const option = document.createElement('option');
+                option.value = medico.id_medico;
+                option.textContent = medico.nombre;
+                option.setAttribute('data-consultorio', medico.consultorio);
                 medicoSelect.appendChild(option);
             });
+        } catch (error) {
+            console.error('Error al cargar médicos:', error);
         }
+    });
+
+    // Asignar consultorio automáticamente y cargar horarios
+    medicoSelect.addEventListener('change', async function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const consultorio = selectedOption.getAttribute('data-consultorio');
+        const medicoId = this.value;
+        const fecha = fechaInput.value;
+
+        consultorioInput.value = consultorio || "Sin asignar";
+
+        // Cargar horarios disponibles si ya se seleccionó fecha
+        if (fecha && medicoId) {
+            await cargarHorariosDisponibles(medicoId, fecha);
+        }
+    });
+
+    // Cargar horarios cuando se seleccione fecha
+    fechaInput.addEventListener('change', async function() {
+        const medicoId = medicoSelect.value;
+        const fecha = this.value;
+
+        if (medicoId && fecha) {
+            await cargarHorariosDisponibles(medicoId, fecha);
+        }
+    });
+
+    // Cargar horarios disponibles
+    async function cargarHorariosDisponibles(medicoId, fecha) {
+        try {
+            const response = await fetch(`/api/horarios-disponibles/${medicoId}/${fecha}`);
+            const horarios = await response.json();
+
+            horarioSelect.innerHTML = '<option value="" disabled selected>Selecciona un horario</option>';
+
+            if (horarios.length === 0) {
+                const option = document.createElement('option');
+                option.value = "";
+                option.textContent = "No hay horarios disponibles para esta fecha";
+                option.disabled = true;
+                horarioSelect.appendChild(option);
+                return;
+            }
+
+            horarios.forEach(horario => {
+                const option = document.createElement('option');
+                option.value = horario;
+                option.textContent = horario;
+                horarioSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error('Error al cargar horarios:', error);
+            // Fallback con horarios básicos
+            horarioSelect.innerHTML = `
+            <option value="" disabled selected>Selecciona un horario</option>
+            <option value="09:00">09:00 AM</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="11:00">11:00 AM</option>
+            <option value="13:00">01:00 PM</option>
+            <option value="14:00">02:00 PM</option>
+            <option value="15:00">03:00 PM</option>
+        `;
+        }
+    }
+
+    // Manejar envío del formulario
+    document.getElementById('citaForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        // Validar que todos los campos estén completos
+        const nombre = document.getElementById('nombre').value;
+        const fecha = document.getElementById('fecha').value;
+        const especialidad = document.getElementById('especialidad').value;
+        const medico = document.getElementById('medico').value;
+        const horario = document.getElementById('horario').value;
+
+        if (!nombre || !fecha || !especialidad || !medico || !horario) {
+            alert('Por favor, completa todos los campos del formulario antes de agendar la cita.');
+            return;
+        }
+
+        try {
+            const formData = new FormData(this);
+
+            const response = await fetch('/agendar-cita', {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                },
+                body: formData
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                if (result.success) {
+                    alert('Cita agendada correctamente. Ahora puedes proceder al pago.');
+                    // Redirigir al pago
+                    window.location.href = '/pago';
+                } else {
+                    alert('Error: ' + (result.message || 'No se pudo agendar la cita'));
+                }
+            } else {
+                alert('Error al agendar la cita. Por favor, intenta nuevamente.');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('Error al agendar la cita.');
+        }
+    });
+
+    // Redirigir a la vista de pagos
+    document.getElementById('btnPagar').addEventListener('click', function() {
+        // Simplemente enviar el formulario, la redirección se manejará en el submit
+        document.getElementById('citaForm').dispatchEvent(new Event('submit'));
+    });
+
+    // Redirigir a la vista de Mis Citas
+    document.getElementById('btnMisCitas').addEventListener('click', function() {
+        // Verificar si el usuario está autenticado
+        const userBar = document.querySelector('.user-bar');
+        if (!userBar) {
+            alert('Debes iniciar sesión para ver tus citas.');
+            return;
+        }
+
+        // Redirigir a la vista de Mis Citas
+        window.location.href = '/miscitas';
     });
 </script>
 

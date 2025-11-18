@@ -11,7 +11,7 @@
         .container { display:flex; justify-content:center; align-items:center; min-height:100vh; padding:20px; }
 
         .form-container {
-            background:#1B4F72; /* azul oscuro */
+            background:#1B4F72;
             padding:60px 50px;
             border-radius:20px;
             box-shadow:0 15px 30px rgba(0,0,0,0.2);
@@ -32,7 +32,6 @@
         .form-group input { width:100%; padding:15px 18px; border-radius:12px; border:none; font-size:16px; }
         .form-group input:focus { outline:none; box-shadow:0 0 10px rgba(255,255,255,0.5); }
 
-        /* BOTÓN MEJORADO */
         .btn-submit {
             background: linear-gradient(135deg, #6DD5FA, #2980B9);
             color: white;
@@ -53,6 +52,25 @@
 
         .link { margin-top:15px; display:block; color:#E0F7FF; text-decoration:none; font-weight:500; }
         .link:hover { text-decoration:underline; }
+
+        /* ✅ NUEVO: Estilos para mensajes de éxito/error */
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
     </style>
 </head>
 <body>
@@ -62,11 +80,29 @@
             <img src="{{ asset('images/logo.png') }}" alt="Logo Clínica">
         </div>
         <h2>Iniciar Sesión</h2>
-        <form action="{{ route('inicio') }}" method="get">
+
+        <!-- ✅ NUEVO: Mostrar mensaje de éxito después del registro -->
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        <!-- ✅ NUEVO: Mostrar mensajes de error -->
+        @if($errors->any())
+            <div class="alert alert-error">
+                @foreach($errors->all() as $error)
+                    {{ $error }}<br>
+                @endforeach
+            </div>
+        @endif
+
+        <!-- ✅ MODIFICADO: Cambiar method="get" por method="POST" -->
+        <form action="{{ route('login') }}" method="POST">
             @csrf
             <div class="form-group">
                 <label for="email">Correo:</label>
-                <input type="email" id="email" name="email" required>
+                <input type="email" id="email" name="email" value="{{ old('email') }}" required>
             </div>
 
             <div class="form-group">

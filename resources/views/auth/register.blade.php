@@ -37,6 +37,15 @@
 
         .link { margin-top:15px; display:block; color:#E0F7FF; text-decoration:none; font-weight:500; }
         .link:hover { text-decoration:underline; }
+
+        /* Campos ocultos por defecto */
+        #cedula-group, #especialidad-group { display:none; }
+
+        /* Estilos para mensajes de error y éxito */
+        .alert { padding:15px; margin:20px 0; border-radius:5px; text-align:center; }
+        .alert-success { background:#d4edda; color:#155724; border:1px solid #c3e6cb; }
+        .alert-error { background:#f8d7da; color:#721c24; border:1px solid #f5c6cb; }
+        .error { color:#ff6b6b; font-size:14px; margin-top:5px; display:block; }
     </style>
 </head>
 <body>
@@ -46,49 +55,131 @@
             <img src="{{ asset('images/logo.png') }}" alt="Logo Clínica">
         </div>
         <h2>Crear Cuenta</h2>
-        <form action="{{ route('register') }}" method="POST">
+
+        <!-- Mensajes de éxito/error -->
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-error">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <!-- CAMBIO 1: Actualizar la acción del formulario -->
+        <form action="{{ route('personas.store') }}" method="POST">
             @csrf
             <div class="form-group">
                 <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" name="nombre" placeholder="Ingresa tu nombre" required>
+                <input type="text" id="nombre" name="nombre" value="{{ old('nombre') }}" placeholder="Ingresa tu nombre" required>
+                @error('nombre') <span class="error">{{ $message }}</span> @enderror
             </div>
+
             <div class="form-group">
-                <label for="apellidos">Apellidos:</label>
-                <input type="text" id="apellidos" name="apellidos" placeholder="Ingresa tus apellidos" required>
+                <label for="apellido_paterno">Apellido Paterno:</label>
+                <input type="text" id="apellido_paterno" name="apellido_paterno" value="{{ old('apellido_paterno') }}" placeholder="Ingresa tu apellido paterno" required>
+                @error('apellido_paterno') <span class="error">{{ $message }}</span> @enderror
             </div>
+
+            <div class="form-group">
+                <label for="apellido_materno">Apellido Materno:</label>
+                <input type="text" id="apellido_materno" name="apellido_materno" value="{{ old('apellido_materno') }}" placeholder="Ingresa tu apellido materno">
+                @error('apellido_materno') <span class="error">{{ $message }}</span> @enderror
+            </div>
+
             <div class="form-group">
                 <label for="fecha_nacimiento">Fecha de Nacimiento:</label>
-                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" required>
+                <input type="date" id="fecha_nacimiento" name="fecha_nacimiento" value="{{ old('fecha_nacimiento') }}" required>
+                @error('fecha_nacimiento') <span class="error">{{ $message }}</span> @enderror
             </div>
+
             <div class="form-group">
                 <label for="telefono">Teléfono:</label>
-                <input type="text" id="telefono" name="telefono" placeholder="Ingresa tu teléfono" required>
+                <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}" placeholder="Ingresa tu teléfono">
+                @error('telefono') <span class="error">{{ $message }}</span> @enderror
             </div>
+
+            <!-- CAMBIO 2: Cambiar 'email' por 'correo' para coincidir con la BD -->
             <div class="form-group">
-                <label for="email">Correo Electrónico:</label>
-                <input type="email" id="email" name="email" placeholder="Ingresa tu correo" required>
+                <label for="correo">Correo Electrónico:</label>
+                <input type="email" id="correo" name="correo" value="{{ old('correo') }}" placeholder="Ingresa tu correo" required>
+                @error('correo') <span class="error">{{ $message }}</span> @enderror
             </div>
+
             <div class="form-group">
                 <label for="tipo">Tipo de Usuario:</label>
                 <select id="tipo" name="tipo" required>
                     <option value="" disabled selected>Selecciona una opción</option>
-                    <option value="paciente">Paciente</option>
-                    <option value="medico">Médico</option>
+                    <option value="paciente" {{ old('tipo') == 'paciente' ? 'selected' : '' }}>Paciente</option>
+                    <option value="medico" {{ old('tipo') == 'medico' ? 'selected' : '' }}>Médico</option>
                 </select>
+                @error('tipo') <span class="error">{{ $message }}</span> @enderror
             </div>
+
+            <!-- Campos visibles solo si selecciona "Médico" -->
+            <div class="form-group" id="cedula-group">
+                <label for="cedula">Cédula Profesional:</label>
+                <input type="text" id="cedula" name="cedula" value="{{ old('cedula') }}" placeholder="Ingresa tu cédula profesional">
+                @error('cedula') <span class="error">{{ $message }}</span> @enderror
+            </div>
+
+            <div class="form-group" id="especialidad-group">
+                <label for="especialidad">Especialidad:</label>
+                <select id="especialidad" name="especialidad">
+                    <option value="" disabled selected>Selecciona tu especialidad</option>
+                    <option value="Cardiología" {{ old('especialidad') == 'Cardiología' ? 'selected' : '' }}>Cardiología</option>
+                    <option value="Dermatología" {{ old('especialidad') == 'Dermatología' ? 'selected' : '' }}>Dermatología</option>
+                    <option value="Pediatría" {{ old('especialidad') == 'Pediatría' ? 'selected' : '' }}>Pediatría</option>
+                    <option value="Ginecología" {{ old('especialidad') == 'Ginecología' ? 'selected' : '' }}>Ginecología</option>
+                    <option value="Medicina General" {{ old('especialidad') == 'Medicina General' ? 'selected' : '' }}>Medicina General</option>
+                    <option value="Neurología" {{ old('especialidad') == 'Neurología' ? 'selected' : '' }}>Neurología</option>
+                    <option value="Oftalmología" {{ old('especialidad') == 'Oftalmología' ? 'selected' : '' }}>Oftalmología</option>
+                    <option value="Traumatología" {{ old('especialidad') == 'Traumatología' ? 'selected' : '' }}>Traumatología</option>
+                </select>
+                @error('especialidad') <span class="error">{{ $message }}</span> @enderror
+            </div>
+
             <div class="form-group">
                 <label for="password">Contraseña:</label>
                 <input type="password" id="password" name="password" placeholder="Ingresa tu contraseña" required>
+                @error('password') <span class="error">{{ $message }}</span> @enderror
             </div>
+
             <div class="form-group">
                 <label for="password_confirmation">Confirmar Contraseña:</label>
                 <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirma tu contraseña" required>
             </div>
+
             <button type="submit" class="btn">Registrarse</button>
         </form>
         <a href="{{ route('login') }}" class="link">¿Ya tienes cuenta? Inicia sesión</a>
     </div>
 </div>
+
+<script>
+    const tipoUsuario = document.getElementById('tipo');
+    const cedulaGroup = document.getElementById('cedula-group');
+    const especialidadGroup = document.getElementById('especialidad-group');
+
+    // Mostrar/ocultar campos de médico al cargar la página (por si hay error de validación)
+    function toggleCamposMedico() {
+        if (tipoUsuario.value === 'medico') {
+            cedulaGroup.style.display = 'block';
+            especialidadGroup.style.display = 'block';
+        } else {
+            cedulaGroup.style.display = 'none';
+            especialidadGroup.style.display = 'none';
+        }
+    }
+
+    // Ejecutar al cargar la página
+    document.addEventListener('DOMContentLoaded', toggleCamposMedico);
+
+    // Ejecutar cuando cambie la selección
+    tipoUsuario.addEventListener('change', toggleCamposMedico);
+</script>
 </body>
 </html>
-``
